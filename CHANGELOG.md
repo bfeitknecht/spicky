@@ -12,10 +12,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Configurable page layout, typography, heading numbering, and page numbering in `conf`.
 - `pseudocode` as a descriptive alias for the existing `pseudo` helper.
 - Release preparation for optional Typst Universe submissions using the `UNIVERSE_*` settings.
+- `flake.nix` with a development shell (typst, just, treefmt) and `.envrc` for direnv.
+- `treefmt.toml`: one formatter for each file type. `just fmt` and `nix fmt` use it.
+- `just check` runs all checks of CI. `just test` also compiles the README examples.
+- The `Format` workflow checks the format of all files.
 
 ### Changed
 
-- Updated the template artwork to a centered 3:2 thumbnail that fits Typst Universe cards.
+- The rainbow "spicky" logo is back as `assets/logo.svg`. The README and the 3:2 template
+  thumbnail show it.
+- The `Justfile` is now `justfile`. The `ci` recipe is now `check`.
+- The workflow files end in `.yaml`. CI runs `just check` in the Nix development shell. The
+  workflows run on the `master` branch.
+- The README is shorter and uses ASD-STE100 Simplified Technical English.
 - Refreshed the README, starter template, example, and manual.
 - Replaced grayscale container fills with restrained semantic colors; each container remains customizable.
 - Package archives retain the rendered README example, template thumbnail, and PDF manual while omitting local build output.
