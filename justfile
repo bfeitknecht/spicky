@@ -97,4 +97,4 @@ release *flags:
     case "{{ flags }}" in *--check*) echo "${tag} is ready"; exit 0 ;; esac
     git tag -a "${tag}" -m "spicky ${version}"
     git push origin "${tag}"
-    echo "release: pushed ${tag}; CI publishes the GitHub release and the Universe pull request"
+    echo "release: pushed ${tag}; CI publishes the GitHub release and pushes the Universe branch. Open the pull request by hand (see the job summary)."
