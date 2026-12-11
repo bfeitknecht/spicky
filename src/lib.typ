@@ -6,9 +6,6 @@
 #import "@preview/lilaq:0.6.0" as lq
 #import "@preview/fletcher:0.5.8" as fletcher: diagram, edge, node
 
-// Preserve access to the standard column-layout rule inside `conf`, whose
-// public `columns` option intentionally has the same name.
-#let _apply-columns = columns
 
 // Set up a compact, multi-column cheatsheet. Pass additional content after
 // `#show: conf.with(...)` as normal Typst document content.
@@ -49,7 +46,7 @@
   )
 
   set heading(numbering: heading-numbering)
-  set _apply-columns(gutter: gutter)
+  set std.columns(gutter: gutter)
 
   doc
 }
