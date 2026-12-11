@@ -8,8 +8,8 @@ on:
 permissions:
   contents: read
 
-# The same check as `just fmt --check`: treefmt from the flake, with every
-# formatter pinned by flake.lock.
+# The same check as `just fmt --check` and Zed's format on save: treefmt from
+# the flake, with every formatter pinned by flake.lock.
 jobs:
   format:
     runs-on: ubuntu-latest
