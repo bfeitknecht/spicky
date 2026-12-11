@@ -71,4 +71,4 @@ Pass named options such as `fill`, `border-color`, `radius`, and `inset` to adju
 
 = Compatibility
 
-The package is tested with Typst 0.13.0 through 0.15.1. Its helpers are deliberately thin: package-specific APIs and compatibility remain governed by the upstream dependencies listed in `src/lib.typ`.
+The package is tested with Typst 0.13.1 through 0.15.1. Its helpers are deliberately thin: package-specific APIs and compatibility remain governed by the upstream dependencies listed in `src/lib.typ`.

@@ -103,7 +103,7 @@ only the values that you need:
 )
 ```
 
-spicky needs Typst 0.13.0 or newer.
+spicky needs Typst 0.13.1 or newer.
 
 ## Development
 
