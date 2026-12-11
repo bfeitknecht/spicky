@@ -121,6 +121,7 @@ The tools come from `flake.nix`. Use `nix develop` or direnv. These recipes are 
 | `just uninstall`         | Remove the package from `@local`.                                     |
 | `just install-preview`   | Install the package as `@preview/spicky` to test it before a release. |
 | `just uninstall-preview` | Remove the package from `@preview`.                                   |
+| `just release`           | Tag `v<version>` from `typst.toml` and push. `--check` only checks.   |
 
 A tag `v<version>` starts the release workflow. Refer to the
 [release guide](https://github.com/bfeitknecht/spicky/blob/master/docs/release.md).

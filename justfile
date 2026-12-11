@@ -76,3 +76,25 @@ uninstall: (remove "@local")
 
 # Remove the package from @preview
 uninstall-preview: (remove "@preview")
+
+# Tag v<version> from typst.toml and push. `--check` validates only. The tag starts the release workflow.
+release *flags:
+    #!/usr/bin/env sh
+    set -eu
+    version="$(sed -n 's/^version = "\(.*\)"/\1/p' typst.toml)"
+    tag="v${version}"
+    printf '%s' "${version}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' \
+        || { echo "release: typst.toml version '${version}' is not X.Y.Z" >&2; exit 1; }
+    ! git rev-parse -q --verify "refs/tags/${tag}" >/dev/null \
+        || { echo "release: tag ${tag} exists; bump typst.toml" >&2; exit 1; }
+    grep -Eq "^## \[${version}\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$" CHANGELOG.md \
+        || { echo "release: CHANGELOG.md needs a dated '## [${version}] - YYYY-MM-DD' section" >&2; exit 1; }
+    [ -z "$(git status --porcelain)" ] || { echo "release: working tree is not clean; commit first" >&2; exit 1; }
+    git fetch -q origin
+    [ "$(git rev-parse HEAD)" = "$(git rev-parse '@{u}')" ] \
+        || { echo "release: HEAD differs from upstream; push or pull first" >&2; exit 1; }
+    just check
+    case "{{ flags }}" in *--check*) echo "${tag} is ready"; exit 0 ;; esac
+    git tag -a "${tag}" -m "spicky ${version}"
+    git push origin "${tag}"
+    echo "release: pushed ${tag}; CI publishes the GitHub release and the Universe pull request"
