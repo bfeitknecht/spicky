@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The tools, recipes and CI are the same as in the other Typst packages of the owner.
+  `CONTRIBUTING.md` describes them and the release procedure.
+- `just package` copies an explicit list of files. `scripts/` and `.typstignore` are gone.
+- `just lint` finds spelling errors. `just bump` and `just notes` help with a release.
+- The `CI` workflow tests the minimum Typst version from `typst.toml`.
+- The release workflow publishes the GitHub Release only. `just submit` prepares the Typst
+  Universe branch.
+- The package download excludes the README images.
+
 ## [0.2.2] - 2026-12-11
 
 ### Fixed
@@ -58,9 +69,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Initial release of the `spicky` cheatsheet helpers and template.
-
-[Unreleased]: https://github.com/bfeitknecht/spicky/compare/v0.2.2...HEAD
-[0.2.2]: https://github.com/bfeitknecht/spicky/compare/v0.2.1...v0.2.2
-[0.2.1]: https://github.com/bfeitknecht/spicky/compare/v0.2.0...v0.2.1
-[0.2.0]: https://github.com/bfeitknecht/spicky/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/bfeitknecht/spicky/releases/tag/v0.1.0
