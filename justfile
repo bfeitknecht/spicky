@@ -38,7 +38,7 @@ test:
     preview_root="$tmp/packages/preview"
     ./scripts/package "$preview_root"
     package_dir="$preview_root/$PKG_PREFIX/$VERSION"
-    for file in typst.toml README.md LICENSE.md src/lib.typ template/main.typ \
+    for file in typst.toml README.md LICENSE.md src/lib.typ template/main.typ assets/logo.svg \
         assets/thumbnail.png assets/example.png docs/manual.pdf; do
         test -f "$package_dir/$file" || { echo "test: $file is not in the package" >&2; exit 1; }
     done
