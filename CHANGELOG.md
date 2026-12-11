@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
 ### Added
 
 - Configurable page layout, typography, heading numbering, and page numbering in `conf`.
@@ -21,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The rainbow "spicky" logo is back as `assets/logo.svg`. The README and the 3:2 template
   thumbnail show it.
-- The `Justfile` is now `justfile`. The `ci` recipe is now `check`.
+- The `Justfile` is now `justfile`. The `ci` recipe is now `check`. `just release` tags a version.
 - The workflow files end in `.yaml`. CI runs `just check` in the Nix development shell. The
   workflows run on the `master` branch.
 - The README is shorter and uses ASD-STE100 Simplified Technical English.
@@ -40,5 +42,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release of the `spicky` cheatsheet helpers and template.
 
-[Unreleased]: https://github.com/bfeitknecht/spicky/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/bfeitknecht/spicky/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/bfeitknecht/spicky/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/bfeitknecht/spicky/releases/tag/v0.1.0
