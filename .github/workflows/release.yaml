@@ -36,19 +36,12 @@ jobs:
       pkg_id: ${{ steps.metadata.outputs.pkg_id }}
     steps:
       - name: Checkout release tag
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag || github.ref }}
 
-      - name: Install just
-        uses: taiki-e/install-action@v2
-        with:
-          tool: just
-
-      - name: Setup Typst
-        uses: typst-community/setup-typst@v4
-        with:
-          typst-version: 0.15.1
+      - name: Install Nix
+        uses: cachix/install-nix-action@v32
 
       - name: Validate tag and package metadata
         id: metadata
@@ -73,8 +66,8 @@ jobs:
 
       - name: Run tests and build package documentation
         run: |
-          just test
-          just doc
+          nix develop -c just check
+          nix develop -c just doc
 
       - name: Create release archive
         env:
@@ -82,8 +75,7 @@ jobs:
           PKG_VERSION: ${{ steps.metadata.outputs.pkg_version }}
         run: |
           set -eu
-          . scripts/setup
-          just package "$RUNNER_TEMP/package-root"
+          nix develop -c just package "$RUNNER_TEMP/package-root"
           mkdir -p dist
           cd "$RUNNER_TEMP/package-root"
           zip -qr "$GITHUB_WORKSPACE/dist/${PKG_NAME}-${PKG_VERSION}.zip" "${PKG_NAME}/${PKG_VERSION}"
@@ -186,7 +178,7 @@ jobs:
           test -f "$staged/src/lib.typ"
 
       - name: Setup Typst
-        uses: typst-community/setup-typst@v4
+        uses: typst-community/setup-typst@v5
         with:
           typst-version: 0.15.1
 
