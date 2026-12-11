@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="spicky" width="480">
+  <img src="assets/logo.svg" alt="The word spicky in black and white letters on a background of rainbow stripes" width="480">
 </p>
 
 # spicky
@@ -14,13 +14,13 @@ The [manual](docs/manual.pdf) contains a guide and a reference.
 Start a project from the template:
 
 ```sh
-typst init @preview/spicky:0.2.0
+typst init @preview/spicky:0.2.1
 ```
 
 Or import the package into a document:
 
 ```typ
-#import "@preview/spicky:0.2.0": *
+#import "@preview/spicky:0.2.1": *
 
 #show: conf.with(
   title: "My Cheatsheet",
@@ -59,10 +59,10 @@ Or import the package into a document:
 ]
 ```
 
-The [example source](https://github.com/bfeitknecht/spicky/blob/master/docs/example.typ) makes
+The [example source](https://github.com/bfeitknecht/spicky/blob/v0.2.1/docs/example.typ) makes
 this two-column sheet:
 
-![A spicky cheatsheet with notes on calculus, discrete mathematics, linear algebra and probability](assets/example.png)
+![A spicky cheatsheet with notes on calculus, discrete mathematics, linear algebra and probability](assets/preview.png)
 
 ## Overview
 
@@ -87,7 +87,7 @@ spicky also exports these functions from other packages: `showybox`, `tablem`, `
 only the values that you need:
 
 ```typ
-#import "@preview/spicky:0.2.0": *
+#import "@preview/spicky:0.2.1": *
 
 #show: conf.with(
   title: "Linear Algebra",
@@ -124,15 +124,15 @@ The tools come from `flake.nix`. Use `nix develop` or direnv. These recipes are 
 | `just release`           | Tag `v<version>` from `typst.toml` and push. `--check` only checks.   |
 
 A tag `v<version>` starts the release workflow. Refer to the
-[release guide](https://github.com/bfeitknecht/spicky/blob/master/docs/release.md).
+[release guide](https://github.com/bfeitknecht/spicky/blob/v0.2.1/docs/release.md).
 
 ## License
 
 [Unlicense](LICENSE.md). spicky uses
-[showybox](https://github.com/typst/packages/tree/main/packages/preview/showybox/2.0.4),
-[tablem](https://github.com/typst/packages/tree/main/packages/preview/tablem/0.3.0),
-[lovelace](https://github.com/typst/packages/tree/main/packages/preview/lovelace/0.3.1),
-[syntree](https://github.com/typst/packages/tree/main/packages/preview/syntree/0.3.1),
-[finite](https://github.com/typst/packages/tree/main/packages/preview/finite/0.5.1),
-[lilaq](https://github.com/typst/packages/tree/main/packages/preview/lilaq/0.6.0) and
-[fletcher](https://github.com/typst/packages/tree/main/packages/preview/fletcher/0.5.8).
+[showybox](https://typst.app/universe/package/showybox),
+[tablem](https://typst.app/universe/package/tablem),
+[lovelace](https://typst.app/universe/package/lovelace),
+[syntree](https://typst.app/universe/package/syntree),
+[finite](https://typst.app/universe/package/finite),
+[lilaq](https://typst.app/universe/package/lilaq) and
+[fletcher](https://typst.app/universe/package/fletcher).

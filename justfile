@@ -18,13 +18,13 @@ check: (fmt "--check") test
     trap 'rm -rf "$tmp"' EXIT
     typst compile docs/manual.typ "$tmp/manual.pdf"
     typst compile docs/thumbnail.typ "$tmp/thumbnail.png" --ppi 144
-    typst compile docs/example.typ "$tmp/example.png"
+    typst compile docs/example.typ "$tmp/preview.png"
 
 # Build the manual, the template thumbnail and the README example image
 doc:
     typst compile docs/manual.typ docs/manual.pdf
     typst compile docs/thumbnail.typ assets/thumbnail.png --ppi 144
-    typst compile docs/example.typ assets/example.png
+    typst compile docs/example.typ assets/preview.png
 
 # Compile the examples and the packaged template against a local package
 test:
@@ -39,7 +39,7 @@ test:
     ./scripts/package "$preview_root"
     package_dir="$preview_root/$PKG_PREFIX/$VERSION"
     for file in typst.toml README.md LICENSE.md src/lib.typ template/main.typ assets/logo.svg \
-        assets/thumbnail.png assets/example.png docs/manual.pdf; do
+        assets/thumbnail.png assets/preview.png docs/manual.pdf; do
         test -f "$package_dir/$file" || { echo "test: $file is not in the package" >&2; exit 1; }
     done
     for file in docs/release.md docs/example.typ justfile flake.nix flake.lock treefmt.toml .envrc; do
