@@ -30,7 +30,7 @@ jobs:
       matrix:
         # The minimum version (`compiler` in typst.toml) and older releases.
         # The `check` job tests the Typst version of flake.lock.
-        typst-version: ["0.13.0", "0.14.0"]
+        typst-version: ["0.13.1", "0.14.0"]
     steps:
       - uses: actions/checkout@v7
       - uses: taiki-e/install-action@v2

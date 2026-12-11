@@ -6,7 +6,7 @@ authors = ["Basil Feitknecht <https://0xbf.ch>"]
 license = "Unlicense"
 description = "A compact, customizable toolkit for clear multi-column cheatsheets."
 repository = "https://github.com/bfeitknecht/spicky"
-compiler = "0.13.0"
+compiler = "0.13.1"
 keywords = ["cheatsheet", "study", "notes", "pseudocode", "tables"]
 categories = ["components", "layout"]
 disciplines = ["computer-science", "mathematics"]
@@ -32,3 +32,7 @@ exclude = [
 path = "template"
 entrypoint = "main.typ"
 thumbnail = "assets/thumbnail.png"
+
+# finite 0.5.1 imports cetz 0.4.2, which needs Typst 0.13.1.
+[tool.package-check.lints]
+"manifest/package/compiler/patch" = { allow = true }

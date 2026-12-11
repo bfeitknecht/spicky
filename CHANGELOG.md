@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The license file is `LICENSE`, as Typst Universe requires.
-- The minimum compiler is Typst 0.13.0, the minimum of the dependencies.
+- `typst.toml` allows the compiler patch lint: `cetz` 0.4.2, through `finite`, needs Typst 0.13.1.
 - `conf` uses `std.columns`. The private `_apply-columns` helper is gone.
 
 ## [0.2.1] - 2026-12-11
