@@ -1,2 +1,5 @@
 # Development and secrets
 .private
+
+# direnv
+.direnv
