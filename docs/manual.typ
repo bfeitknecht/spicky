@@ -18,7 +18,7 @@
 Spicky provides a compact landscape page preset and a handful of composable helpers for notes and reference sheets. Import the package, configure the document with `conf`, then write ordinary Typst headings, equations, tables, and content blocks.
 
 ```typ
-#import "@preview/spicky:0.2.0": *
+#import "@preview/spicky:0.2.1": *
 
 #show: conf.with(
   title: "My Cheatsheet",

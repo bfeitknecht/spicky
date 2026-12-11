@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-11
+
+### Fixed
+
+- The README passes the Typst Universe package check. Links point to a tag or to Typst
+  Universe. The logo has a full alternative text.
+- The README example image is now `assets/preview.png`.
+- The release workflow names the repository for `gh`, so it can publish the GitHub Release.
+
 ## [0.2.0] - 2026-12-11
 
 ### Added
@@ -42,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release of the `spicky` cheatsheet helpers and template.
 
-[Unreleased]: https://github.com/bfeitknecht/spicky/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/bfeitknecht/spicky/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/bfeitknecht/spicky/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/bfeitknecht/spicky/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/bfeitknecht/spicky/releases/tag/v0.1.0
