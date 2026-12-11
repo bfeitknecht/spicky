@@ -50,13 +50,13 @@ check: (fmt "--check") lint test
     trap 'rm -rf "${tmp}"' EXIT
     typst compile --root . docs/manual.typ "${tmp}/manual.pdf"
     typst compile --root . docs/thumbnail.typ "${tmp}/thumbnail.png" --ppi 144
-    typst compile --root . docs/example.typ "${tmp}/preview.png"
+    typst compile --root . docs/example.typ "${tmp}/preview.png" --ppi 96
 
 # Build the files that the repository keeps: docs/manual.pdf, assets/thumbnail.png, assets/preview.png
 doc:
     SOURCE_DATE_EPOCH=0 typst compile --root . docs/manual.typ docs/manual.pdf
     typst compile --root . docs/thumbnail.typ assets/thumbnail.png --ppi 144
-    typst compile --root . docs/example.typ assets/preview.png
+    typst compile --root . docs/example.typ assets/preview.png --ppi 96
 
 # Copy the package files into <out>/<namespace>/<name>/<version>
 package out="dist" namespace="preview":
