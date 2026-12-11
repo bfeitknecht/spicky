@@ -1,0 +1,3 @@
+[files]
+# The logo has generated IDs that look like spelling errors.
+extend-exclude = ["*.svg"]

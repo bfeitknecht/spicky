@@ -47,8 +47,9 @@
             (treefmt pkgs)
             pkgs.typst
             pkgs.just
-            # scripts/setup reads typst.toml with perl.
-            pkgs.perl
+            pkgs.typos
+            # `just submit`
+            pkgs.gh
           ];
         };
       });
