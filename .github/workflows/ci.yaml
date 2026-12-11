@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: just check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - name: Run all checks with the tools of flake.lock
+        run: nix develop -c just check
+
+  minimum:
+    name: just test (minimum Typst)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read the minimum Typst version (compiler in typst.toml)
+        id: compiler
+        run: echo "version=$(sed -n 's/^compiler = "\(.*\)"/\1/p' typst.toml)" >> "$GITHUB_OUTPUT"
+      - uses: typst-community/setup-typst@v5
+        with:
+          typst-version: ${{ steps.compiler.outputs.version }}
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: Run the tests with Typst ${{ steps.compiler.outputs.version }}
+        run: just test
