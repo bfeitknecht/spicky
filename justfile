@@ -1,6 +1,10 @@
 # The commands for this repository.
 
-export TYPST_ROOT := justfile_directory()
+name := `sed -n 's/^name = "\(.*\)"/\1/p' typst.toml`
+version := `sed -n 's/^version = "\(.*\)"/\1/p' typst.toml`
+
+# The files of the package. `just package` copies them, Typst Universe gets them.
+files := "typst.toml README.md CHANGELOG.md LICENSE src template assets docs/manual.pdf"
 
 # List the recipes
 default:
@@ -10,91 +14,152 @@ default:
 fmt *flags:
     treefmt {{ if flags == "--check" { "--ci" } else { flags } }}
 
-# Run every check that CI runs. Writes no files in the repository.
-check: (fmt "--check") test
-    #!/usr/bin/env bash
-    set -euo pipefail
-    tmp="$(mktemp -d)"
-    trap 'rm -rf "$tmp"' EXIT
-    typst compile docs/manual.typ "$tmp/manual.pdf"
-    typst compile docs/thumbnail.typ "$tmp/thumbnail.png" --ppi 144
-    typst compile docs/example.typ "$tmp/preview.png"
+# Find spelling errors (typos)
+lint:
+    typos
 
-# Build the manual, the template thumbnail and the README example image
-doc:
-    typst compile docs/manual.typ docs/manual.pdf
-    typst compile docs/thumbnail.typ assets/thumbnail.png --ppi 144
-    typst compile docs/example.typ assets/preview.png
-
-# Compile the examples and the packaged template against a local package
+# Compile the tests, the examples and the README examples. Writes no files in the repository.
 test:
     #!/usr/bin/env bash
     set -euo pipefail
     tmp="$(mktemp -d)"
-    trap 'rm -rf "$tmp"' EXIT
-    typst compile docs/example.typ "$tmp/example.pdf"
-    typst compile tests/reexports.typ "$tmp/reexports.pdf"
-    . scripts/setup
-    preview_root="$tmp/packages/preview"
-    ./scripts/package "$preview_root"
-    package_dir="$preview_root/$PKG_PREFIX/$VERSION"
-    for file in typst.toml README.md LICENSE src/lib.typ template/main.typ assets/logo.svg \
-        assets/thumbnail.png assets/preview.png docs/manual.pdf; do
-        test -f "$package_dir/$file" || { echo "test: $file is not in the package" >&2; exit 1; }
-    done
-    for file in docs/release.md docs/example.typ justfile flake.nix flake.lock treefmt.toml .envrc; do
-        test ! -e "$package_dir/$file" || { echo "test: $file is in the package" >&2; exit 1; }
-    done
-    typst compile --package-path "$tmp/packages" template/main.typ "$tmp/template.pdf"
-    # Each `typ` block of the README that imports the package must compile.
-    awk -v dir="$tmp" '
-        /^```typ$/ { n++; file = dir "/readme-" n ".typ"; inside = 1; next }
-        /^```$/ { inside = 0 }
-        inside { print > file }
+    trap 'rm -rf "${tmp}"' EXIT
+    typst compile --root . tests/reexports.typ "${tmp}/reexports.pdf"
+    typst compile --root . docs/example.typ "${tmp}/example.pdf"
+    just package "${tmp}" >/dev/null
+    typst compile --package-path "${tmp}" template/main.typ "${tmp}/template.pdf"
+    # Each typ or typst block of the README that imports the package must compile.
+    # Blocks tagged no-run or ignore are skipped.
+    mkdir "${tmp}/readme"
+    awk -v dir="${tmp}/readme" '
+        /^```typ(st)?([ ,].*)?$/ && !inside { inside = 1; skip = ($0 ~ /no-run|ignore/); n++; file = dir "/" n ".typ"; next }
+        /^```$/ && inside { inside = 0; next }
+        inside && !skip { print > file }
     ' README.md
-    for file in "$tmp"/readme-*.typ; do
-        grep -q '@preview/spicky:' "$file" || continue
-        typst compile --root "$tmp" --package-path "$tmp/packages" "$file" "${file%.typ}.pdf"
+    for file in "${tmp}"/readme/*.typ; do
+        [ -e "${file}" ] || continue
+        grep -qF '@preview/{{ name }}:{{ version }}' "${file}" || continue
+        typst compile --root "${tmp}/readme" --package-path "${tmp}" "${file}" "${file%.typ}.pdf"
     done
 
-# Put the package into <target>/spicky/<version>. `@local` and `@preview` install it.
-package target:
-    ./scripts/package "{{ target }}"
+# Do all the checks that CI does. Writes no files in the repository.
+check: (fmt "--check") lint test
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "${tmp}"' EXIT
+    typst compile --root . docs/manual.typ "${tmp}/manual.pdf"
+    typst compile --root . docs/thumbnail.typ "${tmp}/thumbnail.png" --ppi 144
+    typst compile --root . docs/example.typ "${tmp}/preview.png"
 
-# Install the package as @local/spicky
-install: (package "@local")
+# Build the files that the repository keeps: docs/manual.pdf, assets/thumbnail.png, assets/preview.png
+doc:
+    SOURCE_DATE_EPOCH=0 typst compile --root . docs/manual.typ docs/manual.pdf
+    typst compile --root . docs/thumbnail.typ assets/thumbnail.png --ppi 144
+    typst compile --root . docs/example.typ assets/preview.png
 
-# Install the package as @preview/spicky (local test before a release)
-install-preview: (package "@preview")
+# Copy the package files into <out>/<namespace>/<name>/<version>
+package out="dist" namespace="preview":
+    #!/usr/bin/env sh
+    set -eu
+    dest="{{ out }}/{{ namespace }}/{{ name }}/{{ version }}"
+    rm -rf "${dest}"
+    mkdir -p "${dest}"
+    tar -cf - {{ files }} | tar -xf - -C "${dest}"
+    echo "package: ${dest}"
 
-[private]
-remove target:
-    ./scripts/uninstall "{{ target }}"
+# Install the package as @local/<name>:<version>
+install: (package data_directory() / "typst" / "packages" "local")
 
 # Remove the package from @local
-uninstall: (remove "@local")
+uninstall:
+    rm -rf "{{ data_directory() / "typst" / "packages" / "local" / name / version }}"
 
-# Remove the package from @preview
-uninstall-preview: (remove "@preview")
+# Remove the files that the recipes make
+clean:
+    rm -rf dist
 
-# Tag v<version> from typst.toml and push. `--check` validates only. The tag starts the release workflow.
+# Write a new version into typst.toml, the imports, the links and CHANGELOG.md
+bump new:
+    #!/usr/bin/env sh
+    set -eu
+    old="{{ version }}"
+    new="{{ new }}"
+    printf '%s' "${new}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' \
+        || { echo "bump: version '${new}' is not X.Y.Z" >&2; exit 1; }
+    [ -z "$(git status --porcelain)" ] || { echo "bump: working tree is not clean; commit first" >&2; exit 1; }
+    # Imports (@preview/<name>:<version>) and links to a tag (/v<version>/).
+    git grep -lF -e "@preview/{{ name }}:${old}" -e "/v${old}/" -- ':!CHANGELOG.md' | while read -r f; do
+        sed -i.bak -e "s|@preview/{{ name }}:${old}|@preview/{{ name }}:${new}|g" -e "s|/v${old}/|/v${new}/|g" "${f}"
+        rm "${f}.bak"
+    done
+    sed -i.bak "s/^version = \"${old}\"/version = \"${new}\"/" typst.toml
+    rm typst.toml.bak
+    awk -v new="${new}" -v date="$(date +%Y-%m-%d)" \
+        '{ print } /^## \[Unreleased\]$/ { print ""; print "## [" new "] - " date }' CHANGELOG.md > CHANGELOG.md.new
+    mv CHANGELOG.md.new CHANGELOG.md
+    echo "bump: ${old} -> ${new}. Move the notes below '## [${new}]' in CHANGELOG.md, run just doc, then commit."
+
+# Print the notes of a version from CHANGELOG.md
+notes version=version:
+    @awk -v v="{{ version }}" '/^## \[/ { if (found) exit; found = (index($0, "## [" v "]") == 1); next } found' CHANGELOG.md
+
+# Tag v<version> and push the tag. `--check` validates only. CI then checks the package and publishes the GitHub Release.
 release *flags:
     #!/usr/bin/env sh
     set -eu
-    version="$(sed -n 's/^version = "\(.*\)"/\1/p' typst.toml)"
+    version="{{ version }}"
     tag="v${version}"
-    printf '%s' "${version}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' \
-        || { echo "release: typst.toml version '${version}' is not X.Y.Z" >&2; exit 1; }
+    case "{{ flags }}" in
+        "" | --check) ;;
+        *) echo "release: unknown flag '{{ flags }}' (known: --check)" >&2; exit 1 ;;
+    esac
     ! git rev-parse -q --verify "refs/tags/${tag}" >/dev/null \
-        || { echo "release: tag ${tag} exists; bump typst.toml" >&2; exit 1; }
+        || { echo "release: tag ${tag} exists; run just bump" >&2; exit 1; }
     grep -Eq "^## \[${version}\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$" CHANGELOG.md \
-        || { echo "release: CHANGELOG.md needs a dated '## [${version}] - YYYY-MM-DD' section" >&2; exit 1; }
+        || { echo "release: CHANGELOG.md has no '## [${version}] - YYYY-MM-DD' section; run just bump" >&2; exit 1; }
+    [ -n "$(just notes | tr -d '[:space:]')" ] \
+        || { echo "release: the CHANGELOG.md section of ${version} is empty" >&2; exit 1; }
     [ -z "$(git status --porcelain)" ] || { echo "release: working tree is not clean; commit first" >&2; exit 1; }
     git fetch -q origin
     [ "$(git rev-parse HEAD)" = "$(git rev-parse '@{u}')" ] \
         || { echo "release: HEAD differs from upstream; push or pull first" >&2; exit 1; }
     just check
-    case "{{ flags }}" in *--check*) echo "${tag} is ready"; exit 0 ;; esac
-    git tag -a "${tag}" -m "spicky ${version}"
+    if [ "{{ flags }}" = --check ]; then
+        echo "release: ${tag} is ready"
+        exit 0
+    fi
+    git tag -a "${tag}" -m "{{ name }} ${version}"
     git push origin "${tag}"
-    echo "release: pushed ${tag}; CI publishes the GitHub release and pushes the Universe branch. Open the pull request by hand (see the job summary)."
+    echo "release: pushed ${tag}. CI checks the package and publishes the GitHub Release. Then run just submit."
+
+# Push the package of the GitHub Release v<version> to a fork of typst/packages. Open the pull request by hand.
+submit fork="bfeitknecht/packages":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    name="{{ name }}"
+    version="{{ version }}"
+    fork="{{ fork }}"
+    branch="${name}-${version}"
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "${tmp}"' EXIT
+    # The archive that CI checked with the package check of typst/packages.
+    gh release download "v${version}" --pattern "${name}-${version}.tar.gz" --dir "${tmp}"
+    # Start at the last typst/packages commit that the fork has: the pull request then
+    # holds only this package, and the fork needs no sync.
+    base="$(gh api "repos/typst/packages/compare/main...${fork%%/*}:${fork#*/}:main" --jq .merge_base_commit.sha)"
+    git init -q "${tmp}/packages"
+    cd "${tmp}/packages"
+    git remote add fork "git@github.com:${fork}.git"
+    git sparse-checkout set "packages/preview/${name}"
+    git fetch -q --depth 1 --filter=blob:none fork "${base}"
+    git switch -q -c "${branch}" FETCH_HEAD
+    dest="packages/preview/${name}/${version}"
+    rm -rf "${dest}"
+    mkdir -p "${dest}"
+    tar -xzf "${tmp}/${name}-${version}.tar.gz" -C "${dest}"
+    git add "${dest}"
+    git commit -q -m "${name}:${version}"
+    git push -q --force fork "HEAD:refs/heads/${branch}"
+    echo "submit: pushed ${branch} to ${fork}. Write the pull request text into a file, then run:"
+    echo "  gh pr create --repo typst/packages --base main --head ${fork%%/*}:${branch} --title '${name}:${version}' --body-file <file>"

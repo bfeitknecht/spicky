@@ -10,23 +10,8 @@ compiler = "0.13.1"
 keywords = ["cheatsheet", "study", "notes", "pseudocode", "tables"]
 categories = ["components", "layout"]
 disciplines = ["computer-science", "mathematics"]
-exclude = [
-  ".github",
-  ".gitignore",
-  ".typstignore",
-  "justfile",
-  "flake.nix",
-  "flake.lock",
-  ".envrc",
-  "treefmt.toml",
-  "docs/*.typ",
-  "docs/*.png",
-  "docs/*.md",
-  "scripts",
-  "tests",
-  "out",
-  "dist",
-]
+# The README images: Typst Universe shows them, the download does not need them.
+exclude = ["assets/logo.svg", "assets/preview.png"]
 
 [template]
 path = "template"
