@@ -1,17 +1,6 @@
 #import "../src/lib.typ": (
-  automaton,
-  diagram,
-  edge,
-  fletcher,
-  lq,
-  listtree,
-  node,
-  pseudo,
-  pseudocode,
-  pseudocode-list,
-  showybox,
-  syntree,
-  tablem,
+  automaton, diagram, edge, fletcher, listtree, lq, node, pseudo, pseudocode, pseudocode-list,
+  showybox, syntree, tablem,
 )
 
 = Public API smoke test
