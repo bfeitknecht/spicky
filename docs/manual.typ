@@ -18,7 +18,7 @@
 Spicky provides a compact landscape page preset and a handful of composable helpers for notes and reference sheets. Import the package, configure the document with `conf`, then write ordinary Typst headings, equations, tables, and content blocks.
 
 ```typ
-#import "@preview/spicky:0.2.1": *
+#import "@preview/spicky:0.2.2": *
 
 #show: conf.with(
   title: "My Cheatsheet",
@@ -71,4 +71,4 @@ Pass named options such as `fill`, `border-color`, `radius`, and `inset` to adju
 
 = Compatibility
 
-The package is tested with Typst 0.13.1 through 0.15.1. Its helpers are deliberately thin: package-specific APIs and compatibility remain governed by the upstream dependencies listed in `src/lib.typ`.
+The package is tested with Typst 0.13.0 through 0.15.1. Its helpers are deliberately thin: package-specific APIs and compatibility remain governed by the upstream dependencies listed in `src/lib.typ`.

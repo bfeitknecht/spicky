@@ -1,6 +1,6 @@
 # One formatter per file type. `nix fmt`, `just fmt` and CI all run treefmt
 # with this file: the same output.
-excludes = ["*.sops.*", "flake.lock", "*.pdf", "*.png", "*.svg", "LICENSE.md"]
+excludes = ["*.sops.*", "flake.lock", "*.pdf", "*.png", "*.svg", "LICENSE"]
 
 [formatter.nix]
 command = "nixfmt"

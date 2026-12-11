@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-11
+
+### Fixed
+
+- The license file is `LICENSE`, as Typst Universe requires.
+- The minimum compiler is Typst 0.13.0, the minimum of the dependencies.
+- `conf` uses `std.columns`. The private `_apply-columns` helper is gone.
+
 ## [0.2.1] - 2026-12-11
 
 ### Fixed
@@ -51,7 +59,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release of the `spicky` cheatsheet helpers and template.
 
-[Unreleased]: https://github.com/bfeitknecht/spicky/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/bfeitknecht/spicky/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/bfeitknecht/spicky/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/bfeitknecht/spicky/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/bfeitknecht/spicky/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/bfeitknecht/spicky/releases/tag/v0.1.0

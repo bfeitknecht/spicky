@@ -1,4 +1,4 @@
-#import "@preview/spicky:0.2.1": *
+#import "@preview/spicky:0.2.2": *
 
 #show: conf.with(
   title: "Cheatsheet",

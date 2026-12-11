@@ -14,13 +14,13 @@ The [manual](docs/manual.pdf) contains a guide and a reference.
 Start a project from the template:
 
 ```sh
-typst init @preview/spicky:0.2.1
+typst init @preview/spicky:0.2.2
 ```
 
 Or import the package into a document:
 
 ```typ
-#import "@preview/spicky:0.2.1": *
+#import "@preview/spicky:0.2.2": *
 
 #show: conf.with(
   title: "My Cheatsheet",
@@ -59,7 +59,7 @@ Or import the package into a document:
 ]
 ```
 
-The [example source](https://github.com/bfeitknecht/spicky/blob/v0.2.1/docs/example.typ) makes
+The [example source](https://github.com/bfeitknecht/spicky/blob/v0.2.2/docs/example.typ) makes
 this two-column sheet:
 
 ![A spicky cheatsheet with notes on calculus, discrete mathematics, linear algebra and probability](assets/preview.png)
@@ -87,7 +87,7 @@ spicky also exports these functions from other packages: `showybox`, `tablem`, `
 only the values that you need:
 
 ```typ
-#import "@preview/spicky:0.2.1": *
+#import "@preview/spicky:0.2.2": *
 
 #show: conf.with(
   title: "Linear Algebra",
@@ -103,7 +103,7 @@ only the values that you need:
 )
 ```
 
-spicky needs Typst 0.13.1 or newer.
+spicky needs Typst 0.13.0 or newer.
 
 ## Development
 
@@ -124,11 +124,11 @@ The tools come from `flake.nix`. Use `nix develop` or direnv. These recipes are 
 | `just release`           | Tag `v<version>` from `typst.toml` and push. `--check` only checks.   |
 
 A tag `v<version>` starts the release workflow. Refer to the
-[release guide](https://github.com/bfeitknecht/spicky/blob/v0.2.1/docs/release.md).
+[release guide](https://github.com/bfeitknecht/spicky/blob/v0.2.2/docs/release.md).
 
 ## License
 
-[Unlicense](LICENSE.md). spicky uses
+[Unlicense](LICENSE). spicky uses
 [showybox](https://typst.app/universe/package/showybox),
 [tablem](https://typst.app/universe/package/tablem),
 [lovelace](https://typst.app/universe/package/lovelace),
