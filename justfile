@@ -46,6 +46,16 @@ test:
         test ! -e "$package_dir/$file" || { echo "test: $file is in the package" >&2; exit 1; }
     done
     typst compile --package-path "$tmp/packages" template/main.typ "$tmp/template.pdf"
+    # Each `typ` block of the README that imports the package must compile.
+    awk -v dir="$tmp" '
+        /^```typ$/ { n++; file = dir "/readme-" n ".typ"; inside = 1; next }
+        /^```$/ { inside = 0 }
+        inside { print > file }
+    ' README.md
+    for file in "$tmp"/readme-*.typ; do
+        grep -q '@preview/spicky:' "$file" || continue
+        typst compile --root "$tmp" --package-path "$tmp/packages" "$file" "${file%.typ}.pdf"
+    done
 
 # Put the package into <target>/spicky/<version>. `@local` and `@preview` install it.
 package target:

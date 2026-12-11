@@ -1,14 +1,23 @@
 <p align="center">
-  <img src="assets/thumbnail.png" alt="Spicky: a compact toolkit for clear cheatsheets" width="720">
+  <img src="assets/logo.svg" alt="spicky" width="480">
 </p>
 
-# Spicky
+# spicky
 
-**A compact, customizable toolkit for clear multi-column cheatsheets.** Spicky pairs a practical page preset with reusable definition, example, recipe, table, and pseudocode helpers.
+spicky is a compact toolkit for clear multi-column cheatsheets in Typst. It gives a page preset
+and boxes for definitions, examples and recipes, tables and pseudocode.
+
+The [manual](docs/manual.pdf) contains a guide and a reference.
 
 ## Quick start
 
-Create a Typst project from the **Spicky Cheatsheet** template in Typst Universe, or add the package to a document:
+Start a project from the template:
+
+```sh
+typst init @preview/spicky:0.2.0
+```
+
+Or import the package into a document:
 
 ```typ
 #import "@preview/spicky:0.2.0": *
@@ -24,7 +33,7 @@ Create a Typst project from the **Spicky Cheatsheet** template in Typst Universe
 #definition[Definition][
   A useful fact, stated clearly.
 ][
-  Add a short caveat or reminder in the optional footer.
+  An optional third argument is the footer.
 ]
 
 #example[Example][
@@ -32,7 +41,7 @@ Create a Typst project from the **Spicky Cheatsheet** template in Typst Universe
 ]
 
 #recipe[Recipe][
-  Write a short procedure or list of steps.
+  Write a short procedure.
 ]
 
 #grid[
@@ -50,15 +59,36 @@ Create a Typst project from the **Spicky Cheatsheet** template in Typst Universe
 ]
 ```
 
-## Rendered example
+The [example source](https://github.com/bfeitknecht/spicky/blob/master/docs/example.typ) makes
+this two-column sheet:
 
-The [source example](https://github.com/bfeitknecht/spicky/blob/main/docs/example.typ) builds a compact two-column reference sheet:
+![A spicky cheatsheet with notes on calculus, discrete mathematics, linear algebra and probability](assets/example.png)
 
-![A Spicky cheatsheet with calculus, discrete mathematics, linear algebra, and probability notes](assets/example.png)
+## Overview
 
-The `conf` preset uses landscape pages, three columns, compact New Computer Modern text, and numbered headings. Spicky targets Typst 0.13.1 or newer, matching the minimum supported compiler of its visualization dependencies. Override only what you need:
+| Definition                        | Description                                                                         |
+| --------------------------------- | ----------------------------------------------------------------------------------- |
+| `conf`                            | The page preset. Use it in a show rule: `#show: conf.with(..)`.                     |
+| `definition`, `example`, `recipe` | Tinted boxes: a title, a body and an optional footer. They do not break by default. |
+| `container`                       | The box below the three helpers above. Set your own `fill` and `border-color`.      |
+| `grid`                            | A [tablem](https://typst.app/universe/package/tablem) table with thin inner rules.  |
+| `pseudo`, `pseudocode`            | The pseudocode list of [lovelace](https://typst.app/universe/package/lovelace).     |
+
+The boxes accept these named arguments: `fill`, `border-color`, `thickness`, `radius`, `inset` and
+`breakable`. They also accept all arguments of
+[showybox](https://typst.app/universe/package/showybox).
+
+spicky also exports these functions from other packages: `showybox`, `tablem`, `listtree`,
+`syntree`, `automaton`, `lq` (Lilaq) and `diagram`, `edge`, `node` and `fletcher` (Fletcher).
+
+## Configuration
+
+`conf` uses landscape pages, three columns, 8 pt New Computer Modern and numbered headings. Change
+only the values that you need:
 
 ```typ
+#import "@preview/spicky:0.2.0": *
+
 #show: conf.with(
   title: "Linear Algebra",
   authors: ("A. Student",),
@@ -69,34 +99,39 @@ The `conf` preset uses landscape pages, three columns, compact New Computer Mode
   lang: "en",
   page-numbering: "1/1",
   heading-numbering: "1.1.",
+  flipped: true,
 )
 ```
 
-## Helpers
-
-- `definition`, `example`, and `recipe` create lightly tinted boxes that stay together by default. Pass a title and body; an optional third content argument becomes a footer. Customize `fill`, `border-color`, `thickness`, `radius`, `inset`, or `breakable` with named arguments.
-- `container` is the lower-level box helper when you want your own fill and border.
-- `grid` wraps `tablem` with centered cells and subtle internal rules. It accepts the usual table arguments.
-- `pseudo` and `pseudocode` both expose Lovelace's pseudocode list helper.
-
-Spicky also brings a small set of re-exports into scope: `showybox`, `tablem`, `listtree`, `syntree`, `automaton`, `lq` (Lilaq), and `fletcher` helpers (`diagram`, `edge`, `node`). See the linked packages for their full APIs.
+spicky needs Typst 0.13.1 or newer.
 
 ## Development
 
-Requirements: [Typst](https://typst.app/) and [just](https://just.systems/).
+The tools come from `flake.nix`. Use `nix develop` or direnv. These recipes are available:
 
-```sh
-just test       # compile the usage example, re-exports, and packaged starter template
-just doc        # rebuild the manual, thumbnail, and example preview
-just package out
-```
+| Recipe                   | Description                                                           |
+| ------------------------ | --------------------------------------------------------------------- |
+| `just`                   | Show the list of recipes.                                             |
+| `just check`             | Do all the checks that CI does.                                       |
+| `just test`              | Compile the examples, the README examples and the template.           |
+| `just fmt`               | Format all files. `just fmt --check` only shows the bad files.        |
+| `just doc`               | Compile the manual, the thumbnail and the README example image.       |
+| `just package <dir>`     | Put the package into `<dir>/spicky/<version>`.                        |
+| `just install`           | Install the package as `@local/spicky`.                               |
+| `just uninstall`         | Remove the package from `@local`.                                     |
+| `just install-preview`   | Install the package as `@preview/spicky` to test it before a release. |
+| `just uninstall-preview` | Remove the package from `@preview`.                                   |
 
-`just test` compiles the usage example, verifies the documented re-exports, and compiles the starter template against the local package archive. `just doc` rebuilds the [PDF manual](docs/manual.pdf) and refreshes the preview images.
+A tag `v<version>` starts the release workflow. Refer to the
+[release guide](https://github.com/bfeitknecht/spicky/blob/master/docs/release.md).
 
-## Releases and Typst Universe
+## License
 
-Release tags use `v<version>` and must match `typst.toml`. A GitHub Release is created for each tag. The optional Universe submission job opens a draft PR against `typst/packages` and is gated until configured; see the [release setup guide](https://github.com/bfeitknecht/spicky/blob/main/docs/release.md) for repository secrets and variables. No credentials are needed for normal CI.
-
-## License and acknowledgments
-
-Spicky is released under the [Unlicense](LICENSE.md). It builds on [Showybox](https://github.com/typst/packages/tree/main/packages/preview/showybox/2.0.4), [Tablem](https://github.com/typst/packages/tree/main/packages/preview/tablem/0.3.0), [Lovelace](https://github.com/typst/packages/tree/main/packages/preview/lovelace/0.3.1), [Syntree](https://github.com/typst/packages/tree/main/packages/preview/syntree/0.3.1), [Finite](https://github.com/typst/packages/tree/main/packages/preview/finite/0.5.1), [Lilaq](https://github.com/typst/packages/tree/main/packages/preview/lilaq/0.6.0), and [Fletcher](https://github.com/typst/packages/tree/main/packages/preview/fletcher/0.5.8). Thanks to their authors and maintainers.
+[Unlicense](LICENSE.md). spicky uses
+[showybox](https://github.com/typst/packages/tree/main/packages/preview/showybox/2.0.4),
+[tablem](https://github.com/typst/packages/tree/main/packages/preview/tablem/0.3.0),
+[lovelace](https://github.com/typst/packages/tree/main/packages/preview/lovelace/0.3.1),
+[syntree](https://github.com/typst/packages/tree/main/packages/preview/syntree/0.3.1),
+[finite](https://github.com/typst/packages/tree/main/packages/preview/finite/0.5.1),
+[lilaq](https://github.com/typst/packages/tree/main/packages/preview/lilaq/0.6.0) and
+[fletcher](https://github.com/typst/packages/tree/main/packages/preview/fletcher/0.5.8).
