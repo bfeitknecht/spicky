@@ -107,7 +107,7 @@ spicky needs Typst 0.13.1 or newer.
 
 ## Development
 
-See [CONTRIBUTING.md](https://github.com/bfeitknecht/spicky/blob/master/CONTRIBUTING.md) for the development tools and the release procedure.
+See `CONTRIBUTING.md` in the [repository](https://github.com/bfeitknecht/spicky) for the development tools and the release procedure.
 
 ## License
 
