@@ -194,26 +194,14 @@ jobs:
           typst compile --package-path universe-stage/packages \
             "${staged}/template/main.typ" "$RUNNER_TEMP/template-check.pdf"
 
-      - name: Cache typst-package-check
-        uses: actions/cache@v6
-        with:
-          path: ~/.cargo/bin/typst-package-check
-          key: typst-package-check-${{ runner.os }}-v0.8.0
-
-      - name: Install package validator
+      # The image of the typst/packages bot: the same check, with nothing to build. The
+      # checker does not download packages: it reads the Typst cache of the compile above.
+      - name: Check the package as typst/packages does
         run: |
-          set -eu
-          if [ ! -x "$HOME/.cargo/bin/typst-package-check" ]; then
-            cargo install --locked --git https://github.com/typst/package-check.git \
-              --tag v0.8.0 typst-package-check
-          fi
-          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-
-      - name: Check Universe package
-        env:
-          PKG_NAME: ${{ needs.build.outputs.pkg_name }}
-          PKG_VERSION: ${{ needs.build.outputs.pkg_version }}
-        run: typst-package-check check "universe-stage/packages/preview/${PKG_NAME}/${PKG_VERSION}"
+          mkdir -p "$HOME/.cache"
+          docker run --rm -v "$PWD/universe-stage:/data" -v "$HOME/.cache:/cache" -e XDG_CACHE_HOME=/cache \
+            ghcr.io/typst/package-check:0.8.0 \
+            check "packages/preview/${PKG_NAME}/${PKG_VERSION}"
 
       - name: Push the submission branch to the fork
         env:
