@@ -1,29 +1,36 @@
 # Release and Typst Universe submission
 
-The release workflow creates a GitHub Release and can optionally open a draft submission PR against `typst/packages`. The Universe job is deliberately disabled until the repository is configured, so preparing or testing the repo never needs a PAT.
+The release workflow publishes a GitHub Release. Then it pushes the submission branch
+`spicky-<version>` to the fork of `typst/packages`. The workflow does not open the pull request
+to `typst/packages`, because the `typst` org refuses pull requests from a token. An agent or the
+owner opens it by hand.
 
 ## Configure once in GitHub repository settings
 
 In **Settings → Secrets and variables → Actions** for `bfeitknecht/spicky`, add:
 
-- **Repository secret** `UNIVERSE_TOKEN`: a fine-grained PAT with `Contents: read and write` on the package-registry fork and `Pull requests: read and write` on `typst/packages`. The same token user must be able to push a release branch to the fork and open a PR upstream. If using a classic PAT, it needs `public_repo` access.
-- **Repository variable** `UNIVERSE_SUBMIT` with value `true`: enables the submission job. Leave it unset or set to `false` until the token and fork are ready.
-- **Repository variable** `UNIVERSE_REPO` (optional): the fork receiving release branches. The default is `github.com/bfeitknecht/packages`. It accepts `owner/repo`, `host/owner/repo`, or a full URL.
+- **Repository secret** `UNIVERSE_TOKEN`: a fine-grained token with `Contents: read and write` on
+  the fork. It needs no access to `typst/packages`.
+- **Repository variable** `UNIVERSE_SUBMIT` with value `true`: enables the branch job.
+- **Repository variable** `UNIVERSE_REPO` (optional): the fork that receives the branches. The
+  default is `github.com/bfeitknecht/packages`. It accepts `owner/repo`, `host/owner/repo`, or a
+  full URL.
 
-The workflow syncs that fork with `typst/packages` before creating the release branch. It creates or updates a branch named `spicky-<version>` and opens or refreshes a draft PR. `UNIVERSE_TOKEN` is only exposed to the submission job. These `UNIVERSE_*` names and scopes are intended to match the `syndicate` and `thyme` repositories; GitHub secrets and variables are repository-specific, so add them in each repository that should submit releases.
+The workflow does not sync the fork, because a sync needs the `workflow` token scope. The branch
+starts at the last `typst/packages` commit that the fork has, so the pull request holds only this
+package.
 
 ## Cut a release
 
-1. Update `typst.toml` and the changelog, then merge the release-ready commit to the default branch.
-2. Create and push a version tag matching the package metadata, for example `v0.2.0`. The release workflow validates the tag, compiles the examples, creates the package archive, and publishes a GitHub Release.
-3. Once `UNIVERSE_SUBMIT` is enabled and `UNIVERSE_TOKEN` is present, the same run stages the package in `packages/preview/spicky/<version>` and opens the Universe PR.
+1. Update the version in `typst.toml`, the imports and `CHANGELOG.md`. Commit and push to `master`.
+2. Run `just release --check`, then `just release`. The recipe pushes the tag `v<version>`.
+3. The workflow validates the package, publishes the GitHub Release and pushes the branch.
+4. Open the pull request. The job summary gives the command and the body:
 
-To retry submission for an existing tag, run **Release & submit to Typst Universe** via `workflow_dispatch` and provide the tag. The package version in `typst.toml` must still match it.
+   ```sh
+   gh pr create --repo typst/packages --base main --head bfeitknecht:spicky-<version> \
+     --title 'spicky:<version>' --body-file body.md
+   ```
 
-## PAT setup checklist
-
-- [ ] Fork `typst/packages` to `bfeitknecht/packages` (or set `UNIVERSE_REPO`).
-- [ ] Create a fine-grained PAT with access to the fork and upstream pull requests.
-- [ ] Add it as the `UNIVERSE_TOKEN` secret on this repository.
-- [ ] Set `UNIVERSE_SUBMIT=true` only when ready for a tag to create/update a PR.
-- [ ] Cut a release tag matching `typst.toml`.
+To push the branch again for an existing tag, run **Release & submit to Typst Universe** with
+`workflow_dispatch` and give the tag. The version in `typst.toml` must agree with it.

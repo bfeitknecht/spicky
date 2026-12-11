@@ -1,10 +1,10 @@
-# Publish a GitHub Release for each v<version> tag. Typst Universe submission
-# stays opt-in until UNIVERSE_TOKEN and UNIVERSE_SUBMIT are configured.
+# Publish a GitHub Release for each v<version> tag, then push the submission branch
+# to the fork of typst/packages. The workflow does not open the pull request: an agent
+# or the owner opens it by hand. The job summary gives the command.
 #
 # Settings (see docs/release.md):
-# - Secret UNIVERSE_TOKEN: Contents: read/write on UNIVERSE_REPO and Pull requests:
-#   read/write on typst/packages.
-# - Variable UNIVERSE_SUBMIT: set to "true" to enable the Universe PR job.
+# - Secret UNIVERSE_TOKEN: Contents: read and write on UNIVERSE_REPO.
+# - Variable UNIVERSE_SUBMIT: set to "true" to enable the Universe branch job.
 # - Variable UNIVERSE_REPO (optional): fork target; defaults to github.com/bfeitknecht/packages.
 
 name: Release & submit to Typst Universe
@@ -119,7 +119,7 @@ jobs:
           fi
 
   universe-pr:
-    name: Open Typst Universe PR
+    name: Push the Typst Universe branch
     needs: [build, github-release]
     runs-on: ubuntu-latest
     if: ${{ vars.UNIVERSE_SUBMIT == 'true' }}
@@ -140,7 +140,7 @@ jobs:
           GH_TOKEN: ${{ secrets.UNIVERSE_TOKEN }}
         run: |
           if [ -z "$GH_TOKEN" ]; then
-            echo "::error::missing UNIVERSE_TOKEN — add a token with push access to ${UNIVERSE_REPO} and PR access to ${UPSTREAM_REPO}."
+            echo "::error::missing UNIVERSE_TOKEN — add a token with push access to ${UNIVERSE_REPO}. The token does not need access to ${UPSTREAM_REPO}."
             exit 1
           fi
 
@@ -215,58 +215,69 @@ jobs:
           PKG_VERSION: ${{ needs.build.outputs.pkg_version }}
         run: typst-package-check check "universe-stage/packages/preview/${PKG_NAME}/${PKG_VERSION}"
 
-      - name: Push branch to fork and open draft PR
+      - name: Push the submission branch to the fork
         env:
           GH_TOKEN: ${{ secrets.UNIVERSE_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -eu
-          branch="${PKG_NAME}-${PKG_VERSION}"
+          ver="${PKG_VERSION}"
+          branch="${PKG_NAME}-${ver}"
           fork_owner="${UNIVERSE_SLUG%%/*}"
-          staged="$(pwd)/universe-stage/packages/preview/${PKG_NAME}/${PKG_VERSION}"
+          staged="$(pwd)/universe-stage/packages/preview/${PKG_NAME}/${ver}"
 
+          # The workflow does not sync the fork and does not open the pull request.
+          # A sync needs the `workflow` token scope, and the `typst` org refuses pull
+          # requests from a token. The branch starts at the last upstream commit that
+          # the fork has, so the pull request holds only this package.
           if ! gh repo view "$UNIVERSE_SLUG" >/dev/null 2>&1; then
             gh repo fork "$UPSTREAM_REPO" --clone=false --default-branch-only
           fi
-          gh repo sync "$UNIVERSE_SLUG" --source "$UPSTREAM_REPO" --branch main
+          base="$(gh api "repos/${UPSTREAM_REPO}/compare/main...${fork_owner}:${UNIVERSE_SLUG#*/}:main" --jq .merge_base_commit.sha)"
 
-          git clone --depth 1 --no-checkout --filter=blob:none \
-            "https://${UNIVERSE_HOST}/${UPSTREAM_REPO}.git" packages-checkout
-          cd packages-checkout
-          git sparse-checkout init --cone
-          git sparse-checkout set "packages/preview/${PKG_NAME}"
-          git checkout -B "$branch" origin/main
-
-          rm -rf "packages/preview/${PKG_NAME}/${PKG_VERSION}"
-          mkdir -p "packages/preview/${PKG_NAME}"
-          cp -R "$staged" "packages/preview/${PKG_NAME}/${PKG_VERSION}"
-
-          git config user.name "${GITHUB_ACTOR}"
-          git config user.email "${GITHUB_ACTOR_ID}+${GITHUB_ACTOR}@users.noreply.github.com"
-          git add "packages/preview/${PKG_NAME}/${PKG_VERSION}"
-          if ! git diff --cached --quiet; then
-            git commit -m "${PKG_NAME}:${PKG_VERSION}"
-          fi
-
+          git init --quiet "$RUNNER_TEMP/packages"
+          cd "$RUNNER_TEMP/packages"
           git remote add fork "https://x-access-token:${GH_TOKEN}@${UNIVERSE_HOST}/${UNIVERSE_SLUG}.git"
-          git push --force fork "HEAD:refs/heads/${branch}"
+          git sparse-checkout set "packages/preview/${PKG_NAME}"
+          git fetch --quiet --depth 1 --filter=blob:none fork "$base"
+          git switch --quiet --create "$branch" FETCH_HEAD
+          if [ -d "packages/preview/${PKG_NAME}" ]; then kind=update; else kind=new; fi
 
-          cat > ../pr-body.md <<EOF
-          I am submitting \`${PKG_NAME}:${PKG_VERSION}\` from https://github.com/${GITHUB_REPOSITORY}/releases/tag/v${PKG_VERSION}.
+          rm -rf "packages/preview/${PKG_NAME}/${ver}"
+          mkdir -p "packages/preview/${PKG_NAME}"
+          cp -R "$staged" "packages/preview/${PKG_NAME}/${ver}"
+          login="$(gh api user --jq .login)"
+          git config user.name "$login"
+          git config user.email "$(gh api user --jq .id)+${login}@users.noreply.github.com"
+          git add "packages/preview/${PKG_NAME}/${ver}"
+          git commit --quiet --message "${PKG_NAME}:${ver}"
+          git push --quiet --force fork "HEAD:refs/heads/${branch}"
+
+          # The text of the pull request. An agent or the owner opens it by hand.
+          body="$RUNNER_TEMP/body.md"
+          cat > "$body" <<BODY
+          I am submitting \`${PKG_NAME}:${ver}\` from https://github.com/${GITHUB_REPOSITORY}/releases/tag/v${ver}.
 
           - [x] Includes a valid \`typst.toml\`, README, library source, and template.
           - [x] Package tests and the Typst Universe package validator pass.
           - [x] Includes the README preview, template thumbnail, and PDF manual; excludes source docs and local build output.
-          EOF
-
-          existing="$(gh pr list --repo "$UPSTREAM_REPO" --head "${fork_owner}:${branch}" --state open --json url --jq '.[0].url // empty')"
-          if [ -n "$existing" ]; then
-            echo "Updated existing draft PR: $existing"
-          else
-            gh pr create \
-              --draft \
-              --repo "$UPSTREAM_REPO" \
-              --base main \
-              --head "${fork_owner}:${branch}" \
-              --title "${PKG_NAME}:${PKG_VERSION}" \
-              --body-file ../pr-body.md
-          fi
+          BODY
+          {
+            echo "## Open the Typst Universe pull request"
+            echo
+            echo "The branch \`${branch}\` is on \`${UNIVERSE_SLUG}\` (${kind} package). Open the pull request by hand:"
+            echo
+            echo '```sh'
+            echo "gh pr create --repo ${UPSTREAM_REPO} --base main --head ${fork_owner}:${branch} --title '${PKG_NAME}:${ver}' --body-file body.md"
+            echo '```'
+            echo
+            echo "Or in the browser: https://${UNIVERSE_HOST}/${UPSTREAM_REPO}/compare/main...${fork_owner}:${branch}?expand=1"
+            echo
+            echo "<details open><summary>body.md</summary>"
+            echo
+            echo '```markdown'
+            cat "$body"
+            echo '```'
+            echo "</details>"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Pushed ${branch} to ${UNIVERSE_SLUG}. Open the pull request by hand (see the job summary)."
