@@ -107,24 +107,7 @@ spicky needs Typst 0.13.1 or newer.
 
 ## Development
 
-The tools come from `flake.nix`. Use `nix develop` or direnv. These recipes are available:
-
-| Recipe                   | Description                                                           |
-| ------------------------ | --------------------------------------------------------------------- |
-| `just`                   | Show the list of recipes.                                             |
-| `just check`             | Do all the checks that CI does.                                       |
-| `just test`              | Compile the examples, the README examples and the template.           |
-| `just fmt`               | Format all files. `just fmt --check` only shows the bad files.        |
-| `just doc`               | Compile the manual, the thumbnail and the README example image.       |
-| `just package <dir>`     | Put the package into `<dir>/spicky/<version>`.                        |
-| `just install`           | Install the package as `@local/spicky`.                               |
-| `just uninstall`         | Remove the package from `@local`.                                     |
-| `just install-preview`   | Install the package as `@preview/spicky` to test it before a release. |
-| `just uninstall-preview` | Remove the package from `@preview`.                                   |
-| `just release`           | Tag `v<version>` from `typst.toml` and push. `--check` only checks.   |
-
-A tag `v<version>` starts the release workflow. Refer to the
-[release guide](https://github.com/bfeitknecht/spicky/blob/v0.2.2/docs/release.md).
+See [CONTRIBUTING.md](https://github.com/bfeitknecht/spicky/blob/master/CONTRIBUTING.md) for the development tools and the release procedure.
 
 ## License
 
