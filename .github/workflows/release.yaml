@@ -198,14 +198,14 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cargo/bin/typst-package-check
-          key: typst-package-check-${{ runner.os }}-v0.7.0
+          key: typst-package-check-${{ runner.os }}-v0.8.0
 
       - name: Install package validator
         run: |
           set -eu
           if [ ! -x "$HOME/.cargo/bin/typst-package-check" ]; then
             cargo install --locked --git https://github.com/typst/package-check.git \
-              --tag v0.7.0 typst-package-check
+              --tag v0.8.0 typst-package-check
           fi
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
 
