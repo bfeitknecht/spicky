@@ -8,7 +8,11 @@
 .typstignore
 scripts
 tests
-Justfile
+justfile
+flake.nix
+flake.lock
+.envrc
+treefmt.toml
 out
 dist
 docs/*

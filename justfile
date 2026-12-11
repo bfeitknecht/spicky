@@ -1,0 +1,68 @@
+# The commands for this repository.
+
+export TYPST_ROOT := justfile_directory()
+
+# List the recipes
+default:
+    @just --list
+
+# Format every file (treefmt.toml). `just fmt --check` only reports (CI uses it).
+fmt *flags:
+    treefmt {{ if flags == "--check" { "--ci" } else { flags } }}
+
+# Run every check that CI runs. Writes no files in the repository.
+check: (fmt "--check") test
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "$tmp"' EXIT
+    typst compile docs/manual.typ "$tmp/manual.pdf"
+    typst compile docs/thumbnail.typ "$tmp/thumbnail.png" --ppi 144
+    typst compile docs/example.typ "$tmp/example.png"
+
+# Build the manual, the template thumbnail and the README example image
+doc:
+    typst compile docs/manual.typ docs/manual.pdf
+    typst compile docs/thumbnail.typ assets/thumbnail.png --ppi 144
+    typst compile docs/example.typ assets/example.png
+
+# Compile the examples and the packaged template against a local package
+test:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "$tmp"' EXIT
+    typst compile docs/example.typ "$tmp/example.pdf"
+    typst compile tests/reexports.typ "$tmp/reexports.pdf"
+    . scripts/setup
+    preview_root="$tmp/packages/preview"
+    ./scripts/package "$preview_root"
+    package_dir="$preview_root/$PKG_PREFIX/$VERSION"
+    for file in typst.toml README.md LICENSE.md src/lib.typ template/main.typ \
+        assets/thumbnail.png assets/example.png docs/manual.pdf; do
+        test -f "$package_dir/$file" || { echo "test: $file is not in the package" >&2; exit 1; }
+    done
+    for file in docs/release.md docs/example.typ justfile flake.nix flake.lock treefmt.toml .envrc; do
+        test ! -e "$package_dir/$file" || { echo "test: $file is in the package" >&2; exit 1; }
+    done
+    typst compile --package-path "$tmp/packages" template/main.typ "$tmp/template.pdf"
+
+# Put the package into <target>/spicky/<version>. `@local` and `@preview` install it.
+package target:
+    ./scripts/package "{{ target }}"
+
+# Install the package as @local/spicky
+install: (package "@local")
+
+# Install the package as @preview/spicky (local test before a release)
+install-preview: (package "@preview")
+
+[private]
+remove target:
+    ./scripts/uninstall "{{ target }}"
+
+# Remove the package from @local
+uninstall: (remove "@local")
+
+# Remove the package from @preview
+uninstall-preview: (remove "@preview")
