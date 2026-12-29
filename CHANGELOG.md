@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The license is now MIT. Versions up to 0.2.2 stay under the Unlicense.
 - The tools, recipes and CI are the same as in the other Typst packages of the owner.
   `CONTRIBUTING.md` describes them and the release procedure.
 - `just build` copies an explicit list of files. `scripts/` and `.typstignore` are gone.

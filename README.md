@@ -111,7 +111,7 @@ See `CONTRIBUTING.md` in the [repository](https://github.com/bfeitknecht/spicky)
 
 ## License
 
-[Unlicense](LICENSE). spicky uses
+[MIT](LICENSE). spicky uses
 [showybox](https://typst.app/universe/package/showybox),
 [tablem](https://typst.app/universe/package/tablem),
 [lovelace](https://typst.app/universe/package/lovelace),
