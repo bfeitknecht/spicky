@@ -11,10 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The tools, recipes and CI are the same as in the other Typst packages of the owner.
   `CONTRIBUTING.md` describes them and the release procedure.
-- `just package` copies an explicit list of files. `scripts/` and `.typstignore` are gone.
-- `just lint` finds spelling errors. `just bump` and `just notes` help with a release.
+- `just build` copies an explicit list of files. `scripts/` and `.typstignore` are gone.
+- `just check` finds spelling errors. `just bump` writes the next version.
 - The `CI` workflow tests the minimum Typst version from `typst.toml`.
-- The release workflow publishes the GitHub Release only. `just submit` prepares the Typst
+- The release workflow publishes the GitHub Release only. `just publish` prepares the Typst
   Universe branch.
 - The package download excludes the README images.
 
