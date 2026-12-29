@@ -10,7 +10,7 @@ files := "typst.toml README.md CHANGELOG.md LICENSE src template assets docs/man
 default:
     @just --list
 
-# Format every file (treefmt.toml). `just fmt --check` only reports (CI uses it).
+# Format every file (treefmt.toml). `just fmt --check` only reports.
 fmt *flags:
     treefmt {{ if flags == "--check" { "--ci" } else { flags } }}
 
@@ -42,7 +42,7 @@ test:
         typst compile --root "${tmp}/readme" --package-path "${tmp}" "${file}" "${file%.typ}.pdf"
     done
 
-# Do all the checks that CI does. Writes no files in the repository.
+# Everything CI runs: format check, lint, tests, manual. Writes no files in the repository.
 check: (fmt "--check") lint test
     #!/usr/bin/env bash
     set -euo pipefail
